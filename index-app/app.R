@@ -13,17 +13,23 @@ imageToggle <- '<script type="text/javascript">
 apps <- jsonlite::read_json("apps.json")
 
 app_links <- function(panel) {
-  div(style = "display: flex; flex-direction: column; margin:0 12.5%", lapply(apps[[panel]], function(app) {
-    link <- a(app$name, href = app$url)
-    if (!is.null(app$description) && nzchar(app$description)) {
-      tagList(
-        link,
-        tags$small(class = "text-muted", style = "margin-bottom: 10px;", app$description)
+  tiles <- lapply(apps[[panel]], function(app) {
+    card(
+      card_body(
+        a(app$name, href = app$url, class = "stretched-link fw-semibold"),
+        if (!is.null(app$description) && nzchar(app$description)) {
+          p(app$description, class = "text-muted small mb-0")
+        }
       )
-    } else {
-      link
-    }
-  }))
+    )
+  })
+
+  div(style = "margin: 0 12.5%;",
+    do.call(layout_column_wrap, c(
+      list(width = "280px", fill = FALSE, heights_equal = "row"),
+      tiles
+    ))
+  )
 }
 
 ui <- page_navbar(
